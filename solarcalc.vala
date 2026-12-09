@@ -477,10 +477,12 @@ public class SolarCalc : Adw.Application {
         double cos_lat = Math.cos (latitude_rad);
         // Base days from J2000.0 epoch (GLib's Julian Date is days since 0001-01-01 12:00 UTC)
         double base_days_from_epoch = julian_date - 730120.5; // julian_date's 00:00 UTC to 2000-01-01 12:00 UTC
-        // Pre-compute obliquity with higher-order terms (changes very slowly)
+        // True obliquity, including nutation
         double base_days_sq = base_days_from_epoch * base_days_from_epoch;
         double base_days_cb = base_days_sq * base_days_from_epoch;
-        double obliquity_deg = 23.439291111 - 3.560347e-7 * base_days_from_epoch - 1.2285e-16 * base_days_sq + 1.0335e-20 * base_days_cb;
+        double omega_rad = (125.04 - 1934.136 * base_days_from_epoch / 36525.0) * DEG2RAD;
+        double obliquity_deg = 23.439291111 - 3.560347e-7 * base_days_from_epoch - 1.2285e-16 * base_days_sq + 1.0335e-20 * base_days_cb
+            + 0.00256 * Math.cos (omega_rad);
         double obliquity_sin = Math.sin (obliquity_deg * DEG2RAD);
         double obliquity_cos = Math.cos (obliquity_deg * DEG2RAD);
         double ecliptic_c1 = 1.914602 - 1.3188e-7 * base_days_from_epoch - 1.049e-14 * base_days_sq;
