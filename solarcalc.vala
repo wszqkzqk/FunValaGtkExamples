@@ -480,9 +480,9 @@ public class SolarCalc : Adw.Application {
         // True obliquity, including nutation
         double base_days_sq = base_days_from_epoch * base_days_from_epoch;
         double base_days_cb = base_days_sq * base_days_from_epoch;
-        double omega_rad = (125.04 - 1934.136 * base_days_from_epoch / 36525.0) * DEG2RAD;
-        double obliquity_deg = 23.439291111 - 3.560347e-7 * base_days_from_epoch - 1.2285e-16 * base_days_sq + 1.0335e-20 * base_days_cb
-            + 0.00256 * Math.cos (omega_rad);
+        double omega_rad = (125.04 - 0.05295376 * base_days_from_epoch) * DEG2RAD;
+        double obliquity_deg = 23.439291111 + 0.00256 * Math.cos (omega_rad)
+            - 3.560347e-7 * base_days_from_epoch - 1.2285e-16 * base_days_sq + 1.0335e-20 * base_days_cb;
         double obliquity_sin = Math.sin (obliquity_deg * DEG2RAD);
         double obliquity_cos = Math.cos (obliquity_deg * DEG2RAD);
         double ecliptic_c1 = 1.914602 - 1.3188e-7 * base_days_from_epoch - 1.049e-14 * base_days_sq;

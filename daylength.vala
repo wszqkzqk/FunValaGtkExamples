@@ -23,12 +23,18 @@ private const double RAD2DEG = 180.0 / Math.PI;
 private double calculate_day_length (double latitude_rad, double julian_date, double horizon_angle_deg = -0.83) {
     double sin_lat = Math.sin (latitude_rad);
     double cos_lat = Math.cos (latitude_rad);
+    // Solar parallax: topocentric horizon to geocentric altitude
+    double geocentric_horizon_deg = horizon_angle_deg
+        + 0.00244 * Math.cos (horizon_angle_deg * DEG2RAD);
+    double sin_horizon = Math.sin (geocentric_horizon_deg * DEG2RAD);
     // Base days from J2000.0 epoch (GLib's Julian Date is days since 0001-01-01 12:00 UTC)
     double base_days_from_epoch = julian_date - 730120.5; // julian_date's 00:00 UTC to 2000-01-01 12:00 UTC
-    // Pre-compute obliquity with higher-order terms (changes very slowly)
+    // True obliquity, including nutation
     double base_days_sq = base_days_from_epoch * base_days_from_epoch;
     double base_days_cb = base_days_sq * base_days_from_epoch;
-    double obliquity_deg = 23.439291111 - 3.560347e-7 * base_days_from_epoch - 1.2285e-16 * base_days_sq + 1.0335e-20 * base_days_cb;
+    double omega_rad = (125.04 - 0.05295376 * base_days_from_epoch) * DEG2RAD;
+    double obliquity_deg = 23.439291111 + 0.00256 * Math.cos (omega_rad)
+        - 3.560347e-7 * base_days_from_epoch - 1.2285e-16 * base_days_sq + 1.0335e-20 * base_days_cb;
     double obliquity_sin = Math.sin (obliquity_deg * DEG2RAD);
     double ecliptic_c1 = 1.914602 - 1.3188e-7 * base_days_from_epoch - 1.049e-14 * base_days_sq;
     double ecliptic_c2 = 0.019993 - 2.7652e-9 * base_days_from_epoch;
@@ -56,8 +62,7 @@ private double calculate_day_length (double latitude_rad, double julian_date, do
     double ecliptic_longitude_sin = Math.sin (ecliptic_longitude_rad);
     double declination_sin = (obliquity_sin * ecliptic_longitude_sin).clamp (-1.0, 1.0);
     double declination_cos = Math.sqrt (1.0 - declination_sin * declination_sin); // More efficient than asin/cos
-    double horizon_angle_rad = horizon_angle_deg * DEG2RAD;
-    double cos_hour_angle = (Math.sin (horizon_angle_rad) - sin_lat * declination_sin) / (cos_lat * declination_cos);
+    double cos_hour_angle = (sin_horizon - sin_lat * declination_sin) / (cos_lat * declination_cos);
     // Handle polar day/night cases
     if (cos_hour_angle.is_nan()) {
         return 12.0; // Fallback

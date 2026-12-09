@@ -333,12 +333,18 @@ public class DayLengthApp : Gtk.Application {
     ) {
         double sin_lat = Math.sin (latitude_rad);
         double cos_lat = Math.cos (latitude_rad);
-        double sin_horizon = Math.sin (horizon_angle_deg * DEG2RAD);
+        // Solar parallax: topocentric horizon to geocentric altitude
+        double geocentric_horizon_deg = horizon_angle_deg
+            + 0.00244 * Math.cos (horizon_angle_deg * DEG2RAD);
+        double sin_horizon = Math.sin (geocentric_horizon_deg * DEG2RAD);
 
         double base_days_from_epoch_utc_midnight = (julian_date - 730120.5) - timezone_offset_hrs / 24.0;
+        // True obliquity, including nutation
         double base_days_sq = base_days_from_epoch_utc_midnight * base_days_from_epoch_utc_midnight;
         double base_days_cb = base_days_sq * base_days_from_epoch_utc_midnight;
-        double obliquity_deg = 23.439291111 - 3.560347e-7 * base_days_from_epoch_utc_midnight - 1.2285e-16 * base_days_sq + 1.0335e-20 * base_days_cb;
+        double omega_rad = (125.04 - 0.05295376 * base_days_from_epoch_utc_midnight) * DEG2RAD;
+        double obliquity_deg = 23.439291111 + 0.00256 * Math.cos (omega_rad)
+            - 3.560347e-7 * base_days_from_epoch_utc_midnight - 1.2285e-16 * base_days_sq + 1.0335e-20 * base_days_cb;
         double obliquity_sin = Math.sin (obliquity_deg * DEG2RAD);
         double obliquity_cos = Math.cos (obliquity_deg * DEG2RAD);
 

@@ -400,9 +400,9 @@ public class SunriseSunsetApp : Adw.Application {
         // True obliquity, including nutation
         double base_days_sq = base_days_from_epoch_utc_midnight * base_days_from_epoch_utc_midnight;
         double base_days_cb = base_days_sq * base_days_from_epoch_utc_midnight;
-        double omega_rad = (125.04 - 1934.136 * base_days_from_epoch_utc_midnight / 36525.0) * DEG2RAD;
-        double obliquity_deg = 23.439291111 - 3.560347e-7 * base_days_from_epoch_utc_midnight - 1.2285e-16 * base_days_sq + 1.0335e-20 * base_days_cb
-            + 0.00256 * Math.cos (omega_rad);
+        double omega_rad = (125.04 - 0.05295376 * base_days_from_epoch_utc_midnight) * DEG2RAD;
+        double obliquity_deg = 23.439291111 + 0.00256 * Math.cos (omega_rad)
+            - 3.560347e-7 * base_days_from_epoch_utc_midnight - 1.2285e-16 * base_days_sq + 1.0335e-20 * base_days_cb;
         double obliquity_sin = Math.sin (obliquity_deg * DEG2RAD);
         double obliquity_cos = Math.cos (obliquity_deg * DEG2RAD);
 
