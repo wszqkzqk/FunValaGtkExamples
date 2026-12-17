@@ -360,7 +360,7 @@ public class DayLengthApp : Gtk.Application {
             out declination_sin, out declination_cos, out eqtime_minutes
         );
 
-        double cos_ha = (Math.sin (horizon_angle_deg * DEG2RAD) - sin_lat * declination_sin) / (cos_lat * declination_cos);
+        double cos_ha = (sin_horizon - sin_lat * declination_sin) / (cos_lat * declination_cos);
 
         if (cos_ha >= 1.0) {
             day_length = 0.0;
