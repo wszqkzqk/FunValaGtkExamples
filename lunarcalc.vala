@@ -678,7 +678,7 @@ public class LunarCalc : Adw.Application {
 
         if (x >= MARGIN_LEFT && x <= width - MARGIN_RIGHT && y >= MARGIN_TOP && y <= height - MARGIN_BOTTOM && n_press == 1) {
             clicked_time_hours = (x - MARGIN_LEFT) / chart_width * 24.0;
-            int time_minutes = (int) (clicked_time_hours * 60);
+            int time_minutes = (int) (clicked_time_hours * 60) % RESOLUTION_PER_MIN;
             corresponding_angle = moon_angles[time_minutes];
             double phase = moon_phases[time_minutes];
             double elongation = moon_elongations[time_minutes];
